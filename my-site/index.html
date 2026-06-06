@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>ToolVerse · AI 工具导航</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config={darkMode:'class'}
+</script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+:root{
+  --bg:#f5f6fa;
+  --card:#ffffff;
+  --text:#1f2937;
+  --sub:#6b7280;
+  --purple:#7c3aed;
+  --tag-bg:#ede9fe;
+  --tag-color:#7c3aed;
+  --nav-bg:rgba(255,255,255,.92);
+  --ad-bg:linear-gradient(135deg,#f0f4ff,#fce7f3);
+  --input-bg:#fff;
+}
+.dark{
+  --bg:#0f1117;
+  --card:#1a1d2e;
+  --text:#e5e7eb;
+  --sub:#9ca3af;
+  --purple:#818cf8;
+  --tag-bg:#312e81;
+  --tag-color:#c4b5fd;
+  --nav-bg:rgba(17,19,32,.95);
+  --ad-bg:linear-gradient(135deg,#1e1b4b,#312e4b);
+  --input-bg:#15172a;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui;transition:background .3s,color .3s}
+
+.sidebar{background:var(--nav-bg);backdrop-filter:blur(20px);border-right:1px solid #e5e7eb}
+.dark .sidebar{border-color:#2a2d40}
+.nav-item{padding:10px 14px;border-left:3px solid transparent;cursor:pointer;font-size:14px;transition:.2s;border-radius:0 10px 10px 0}
+.nav-item:hover{background:#f0f0f8}
+.dark .nav-item:hover{background:#232642}
+.nav-item.active{background:#ede9fe;border-left-color:var(--purple);color:var(--purple);font-weight:600}
+.dark .nav-item.active{background:#23205a}
+
+.card{background:var(--card);border:1px solid #e5e7eb;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;transition:.25s;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card:hover{border-color:var(--purple);transform:translateY(-3px);box-shadow:0 8px 20px rgba(124,58,237,.15)}
+.icon-box{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;flex-shrink:0}
+.tag{padding:2px 8px;border-radius:999px;font-size:11px;background:var(--tag-bg);color:var(--tag-color);border:1px solid transparent}
+.btn{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;border:none;padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;cursor:pointer;transition:.25s}
+.btn:hover{transform:translateX(2px)}
+.search-input{width:100%;max-width:560px;padding:12px 16px;border-radius:12px;border:1px solid #d1d5db;font-size:15px;background:var(--input-bg);color:var(--text);transition:.25s}
+.search-input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,58,237,.25)}
+.kw{padding:5px 10px;border-radius:999px;font-size:12px;background:#f0f0f8;color:#555;cursor:pointer;transition:.2s}
+.kw:hover,.kw.active{background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff}
+.ad{border:2px dashed #c4b5fd;border-radius:14px;padding:16px;text-align:center;color:var(--purple);font-weight:600;background:var(--ad-bg)}
+.section-title{font-size:18px;font-weight:700;margin:28px 0 14px}
+.tool-box{background:var(--card);border:1px solid #e5e7eb;border-radius:14px;padding:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.tool-box h4{font-size:15px;font-weight:600;margin-bottom:10px}
+.tool-box input,.tool-box select,.tool-box textarea{width:100%;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:13px;background:var(--input-bg);color:var(--text)}
+.tool-box button{padding:8px 14px;border-radius:8px;background:var(--purple);color:#fff;font-weight:600;cursor:pointer;border:none;transition:.2s}
+.tool-box button:hover{background:#6d28d9}
+pre{background:#15172a!important;color:#a5b4fc}
+
+/* 音乐按钮旋转 */
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.music-play svg{animation:spin 3s linear infinite}
+</style>
+</head>
+
+<body class="flex min-h-screen">
+
+<!-- 侧栏 -->
+<aside class="sidebar w-52 shrink-0 p-4 flex flex-col">
+  <h1 class="text-lg font-black mb-5 flex items-center gap-2">
+    <i data-lucide="rocket" class="w-5 h-5 text-purple-500"></i>ToolVerse
+  </h1>
+  <nav id="nav" class="space-y-1 flex-1">
+    <div class="nav-item active" data-target="ai-chat">💬 AI 对话</div>
+    <div class="nav-item" data-target="ai-image">🎨 AI 绘画</div>
+    <div class="nav-item" data-target="ai-video">🎬 AI 视频</div>
+    <div class="nav-item" data-target="ai-code">👨‍💻 AI 编程</div>
+    <div class="nav-item" data-target="ai-office">📊 AI 办公</div>
+    <div class="nav-item" data-target="ai-study">🔬 AI 科研</div>
+    <div class="nav-item" data-target="pdf-tools">📄 PDF 工具</div>
+    <div class="nav-item" data-target="mini-tools">🛠️ 实用小工具</div>
+  </nav>
+  <div class="mt-4 ad p-2 text-xs">广告位招租</div>
+</aside>
+
+<!-- 主区 -->
+<main class="flex-1 p-6 overflow-y-auto">
+
+  <!-- 顶栏：暗黑切换 -->
+  <div class="flex justify-end mb-2">
+    <button id="themeToggle" title="切换暗黑模式" class="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition">
+      <i data-lucide="moon" class="w-5 h-5"></i>
+    </button>
+  </div>
+
+  <!-- Banner -->
+  <div class="ad mb-6">📢 广告位：Banner（728×90）</div>
+
+  <!-- Hero -->
+  <div class="text-center mb-8">
+    <h2 class="text-4xl font-black mb-3 bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">TOOLVERSE</h2>
+    <p class="text-gray-500 dark:text-gray-400 mb-5">全球 AI 工具导航 · 国内可用 + 海外精选</p>
+    <input id="search" class="search-input mb-3" placeholder="搜索工具、场景或人群">
+    <div class="flex justify-center flex-wrap gap-2" id="tags">
+      <span class="kw" data-keyword="写论文">#写论文</span>
+      <span class="kw" data-keyword="国产">#国产</span>
+      <span class="kw" data-keyword="程序员">#程序员</span>
+      <span class="kw" data-keyword="PDF">#PDF</span>
+    </div>
+  </div>
+
+  <!-- 热榜 -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-8">
+    <div class="md:col-span-2">
+      <h3 class="section-title">🔥 每日热榜</h3>
+      <div class="space-y-3">
+        <div class="card"><div class="icon-box"><i data-lucide="message-square"></i></div><div class="flex-1"><p class="font-semibold">腾讯混元（Hunyuan）</p><p class="text-sm opacity-70">腾讯自研大模型，支持对话、文档、微信生态。</p></div><a href="https://hunyuan.tencent.com" target="_blank" class="btn">访问</a></div>
+        <div class="card"><div class="icon-box"><i data-lucide="brain"></i></div><div class="flex-1"><p class="font-semibold">智谱清言 GLM-4</p><p class="text-sm opacity-70">清华系 ChatGLM，长文本 & 插件生态成熟。</p></div><a href="https://chatglm.cn" target="_blank" class="btn">访问</a></div>
+        <div class="card"><div class="icon-box"><i data-lucide="sparkles"></i></div><div class="flex-1"><p class="font-semibold">讯飞星火</p><p class="text-sm opacity-70">科大讯飞出品，中文理解强，支持语音交互。</p></div><a href="https://xinghuo.xfyun.cn" target="_blank" class="btn">访问</a></div>
+      </div>
+    </div>
+    <div class="ad">📢 广告位：矩形（300×250）</div>
+  </div>
+
+  <!-- AI 对话（含国内工具） -->
+  <section id="ai-chat" class="section">
+    <h3 class="section-title">💬 AI 对话与搜索</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- ★ 国内 -->
+      <div class="card" data-keywords="腾讯混元 Hunyuan 国产 文档 微信"><div class="icon-box"><i data-lucide="message-square"></i></div><div class="flex-1"><p class="font-semibold">腾讯混元</p><p class="text-sm opacity-70">腾讯自研大模型，支持对话/文档/微信生态。</p><span class="tag">国产</span></div><a href="https://hunyuan.tencent.com" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="智谱清言 GLM 清华 长文本 国产"><div class="icon-box"><i data-lucide="brain"></i></div><div class="flex-1"><p class="font-semibold">智谱清言 GLM-4</p><p class="text-sm opacity-70">清华系 ChatGLM，长文本与插件生态成熟。</p><span class="tag">国产</span></div><a href="https://chatglm.cn" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="讯飞星火 科大讯飞 中文 语音 国产"><div class="icon-box"><i data-lucide="sparkles"></i></div><div class="flex-1"><p class="font-semibold">讯飞星火</p><p class="text-sm opacity-70">科大讯飞出品，中文强、支持语音交互。</p><span class="tag">国产</span></div><a href="https://xinghuo.xfyun.cn" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Kimi 国产 长文本 PDF 写论文"><div class="icon-box"><i data-lucide="search"></i></div><div class="flex-1"><p class="font-semibold">Kimi 智能助手</p><p class="text-sm opacity-70">国产长文本标杆，擅长超长文档（PDF/Word）。</p><span class="tag">国产</span></div><a href="https://kimi.moonshot.cn" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="通义千问 阿里 数学 推理 国产"><div class="icon-box"><i data-lucide="cloud"></i></div><div class="flex-1"><p class="font-semibold">通义千问</p><p class="text-sm opacity-70">阿里云出品，数学计算和逻辑推理能力极强。</p><span class="tag">国产</span></div><a href="https://tongyi.aliyun.com" target="_blank" class="btn">访问</a></div>
+      <!-- 海外 -->
+      <div class="card" data-keywords="ChatGPT 写代码 写文章 海外"><div class="icon-box"><i data-lucide="message-square"></i></div><div class="flex-1"><p class="font-semibold">ChatGPT</p><p class="text-sm opacity-70">通用型 AI 霸主。</p><span class="tag">海外</span></div><a href="https://chat.openai.com" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Claude 3.5 长文本 代码 分析 海外"><div class="icon-box"><i data-lucide="brain"></i></div><div class="flex-1"><p class="font-semibold">Claude 3.5</p><p class="text-sm opacity-70">长文本之王。</p><span class="tag">海外</span></div><a href="https://claude.ai" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Perplexity 搜索 引用 海外"><div class="icon-box"><i data-lucide="globe"></i></div><div class="flex-1"><p class="font-semibold">Perplexity</p><p class="text-sm opacity-70">AI 搜索引擎，附引用来源。</p><span class="tag">海外</span></div><a href="https://perplexity.ai" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- AI 绘画 -->
+  <section id="ai-image" class="section hidden">
+    <h3 class="section-title">🎨 AI 绘画与设计</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card" data-keywords="通义万相 阿里 中国风 二次元 国产"><div class="icon-box"><i data-lucide="wand"></i></div><div class="flex-1"><p class="font-semibold">通义万相</p><p class="text-sm opacity-70">阿里出品，支持中国风、二次元。</p><span class="tag">国产</span></div><a href="https://wanxiang.aliyun.com" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Midjourney 绘画 艺术 海外"><div class="icon-box"><i data-lucide="palette"></i></div><div class="flex-1"><p class="font-semibold">Midjourney</p><p class="text-sm opacity-70">Discord 顶级绘画。</p><span class="tag">海外</span></div><a href="https://midjourney.com" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Stable Diffusion 开源 本地 程序员"><div class="icon-box"><i data-lucide="cpu"></i></div><div class="flex-1"><p class="font-semibold">Stable Diffusion</p><p class="text-sm opacity-70">开源免费，本地部署。</p><span class="tag">开源</span></div><a href="https://stability.ai" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Ideogram 海报 文字 海外"><div class="icon-box"><i data-lucide="type"></i></div><div class="flex-1"><p class="font-semibold">Ideogram</p><p class="text-sm opacity-70">稳定生成准确英文文字。</p><span class="tag">海外</span></div><a href="https://ideogram.ai" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- AI 视频 -->
+  <section id="ai-video" class="section hidden">
+    <h3 class="section-title">🎬 AI 视频创作</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card" data-keywords="Runway ML 视频 特效 海外"><div class="icon-box"><i data-lucide="video"></i></div><div class="flex-1"><p class="font-semibold">Runway ML</p><p class="text-sm opacity-70">文生视频 / 图生视频。</p><span class="tag">海外</span></div><a href="https://runwayml.com" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="HeyGen 数字人 口播 海外"><div class="icon-box"><i data-lucide="user"></i></div><div class="flex-1"><p class="font-semibold">HeyGen</p><p class="text-sm opacity-70">AI 数字人视频。</p><span class="tag">海外</span></div><a href="https://heygen.com" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- AI 编程 -->
+  <section id="ai-code" class="section hidden">
+    <h3 class="section-title">👨‍💻 AI 编程开发</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card" data-keywords="Cursor 编辑器 写代码 程序员 海外"><div class="icon-box"><i data-lucide="code"></i></div><div class="flex-1"><p class="font-semibold">Cursor</p><p class="text-sm opacity-70">AI 优先编辑器。</p><span class="tag">海外</span></div><a href="https://cursor.sh" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="GitHub Copilot 补全 代码 微软 海外"><div class="icon-box"><i data-lucide="github"></i></div><div class="flex-1"><p class="font-semibold">GitHub Copilot</p><p class="text-sm opacity-70">微软官方代码补全。</p><span class="tag">海外</span></div><a href="https://github.com/features/copilot" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="v0.dev Vercel UI 前端 程序员 海外"><div class="icon-box"><i data-lucide="zap"></i></div><div class="flex-1"><p class="font-semibold">v0.dev</p><p class="text-sm opacity-70">自然语言生成 UI。</p><span class="tag">海外</span></div><a href="https://v0.dev" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- AI 办公 -->
+  <section id="ai-office" class="section hidden">
+    <h3 class="section-title">📊 AI 办公与写作</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card" data-keywords="Gamma PPT 汇报 办公 海外"><div class="icon-box"><i data-lucide="presentation"></i></div><div class="flex-1"><p class="font-semibold">Gamma</p><p class="text-sm opacity-70">一键生成 PPT。</p><span class="tag">海外</span></div><a href="https://gamma.app" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Notion AI 笔记 总结 办公 海外"><div class="icon-box"><i data-lucide="notebook"></i></div><div class="flex-1"><p class="font-semibold">Notion AI</p><p class="text-sm opacity-70">笔记内总结、润色。</p><span class="tag">海外</span></div><a href="https://www.notion.so/product/ai" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- AI 科研 -->
+  <section id="ai-study" class="section hidden">
+    <h3 class="section-title">🔬 AI 科研学术</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card" data-keywords="Consensus 论文 搜索 引用 海外"><div class="icon-box"><i data-lucide="book-open"></i></div><div class="flex-1"><p class="font-semibold">Consensus</p><p class="text-sm opacity-70">基于学术论文训练。</p><span class="tag">海外</span></div><a href="https://consensus.app" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="SciSpace 阅读 论文 解释 海外"><div class="icon-box"><i data-lucide="flask"></i></div><div class="flex-1"><p class="font-semibold">SciSpace</p><p class="text-sm opacity-70">文献阅读助手。</p><span class="tag">海外</span></div><a href="https://scispace.com" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- PDF -->
+  <section id="pdf-tools" class="section hidden">
+    <h3 class="section-title">📄 PDF 全能工具箱</h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="card" data-keywords="iLovePDF 合并 拆分 压缩 PDF 海外"><div class="icon-box"><i data-lucide="file-text"></i></div><div class="flex-1"><p class="font-semibold">iLovePDF</p><p class="text-sm opacity-70">合并 / 拆分 / 压缩。</p><span class="tag">海外</span></div><a href="https://www.ilovepdf.com" target="_blank" class="btn">访问</a></div>
+      <div class="card" data-keywords="Smallpdf 压缩 转换 PDF 海外"><div class="icon-box"><i data-lucide="file-check"></i></div><div class="flex-1"><p class="font-semibold">Smallpdf</p><p class="text-sm opacity-70">简洁优雅。</p><span class="tag">海外</span></div><a href="https://smallpdf.com" target="_blank" class="btn">访问</a></div>
+    </div>
+  </section>
+
+  <!-- 小工具 -->
+  <section id="mini-tools" class="section hidden">
+    <h3 class="section-title">🛠️ 实用小工具</h3>
+    <div class="tool-box mb-5">
+      <h4>💱 实时汇率换算</h4>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mt-3">
+        <input id="amount" type="number" value="100">
+        <select id="from"><option>USD</option><option>EUR</option><option>JPY</option><option>CNY</option></select>
+        <select id="to"><option>CNY</option><option>USD</option><option>EUR</option><option>JPY</option></select>
+        <button onclick="convert()">换算</button>
+      </div>
+      <p id="rateResult" class="mt-3 font-semibold text-purple-600 dark:text-indigo-300"></p>
+    </div>
+    <div class="tool-box mb-5">
+      <h4>🔢 Base64 编解码</h4>
+      <textarea id="base64Input" rows="2" placeholder="输入文本..." class="mb-2"></textarea>
+      <div class="flex gap-2">
+        <button onclick="document.getElementById('base64Output').value=btoa(document.getElementById('base64Input').value)">编码</button>
+        <button onclick="document.getElementById('base64Output').value=atob(document.getElementById('base64Input').value)">解码</button>
+      </div>
+      <textarea id="base64Output" rows="2" placeholder="结果..." class="mt-2"></textarea>
+    </div>
+    <div class="tool-box">
+      <h4>🧾 JSON 格式化</h4>
+      <textarea id="jsonInput" rows="3" placeholder="粘贴 JSON..." class="mb-2"></textarea>
+      <button onclick="formatJSON()">格式化</button>
+      <pre id="jsonOutput" class="mt-2 p-2 rounded text-xs overflow-auto"></pre>
+    </div>
+  </section>
+
+  <div class="ad mt-10">📢 广告位：底部大横幅</div>
+</main>
+
+<!-- 音乐 -->
+<div id="musicPlayer" style="position:fixed;bottom:24px;right:24px;z-index:9999">
+  <button id="musicBtn" title="点击播放 Mystery of Love"
+    style="width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.15);backdrop-filter:blur(12px);
+    color:#7c3aed;font-size:20px;cursor:pointer;
+    box-shadow:0 8px 30px rgba(0,0,0,.12);display:grid;place-items:center">
+    🎵
+  </button>
+</div>
+<audio id="bgMusic" loop preload="auto">
+  <source src="mystery-of-love.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+lucide.createIcons();
+
+/* ===== 暗黑模式 ===== */
+const html=document.documentElement;
+const themeBtn=document.getElementById('themeToggle');
+if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme:dark)').matches)) html.classList.add('dark');
+themeBtn.onclick=()=>{
+  html.classList.toggle('dark');
+  localStorage.theme=html.classList.contains('dark')?'dark':'light';
+};
+
+/* ===== 侧栏 ===== */
+const navItems=document.querySelectorAll('.nav-item');
+const sections=document.querySelectorAll('.section');
+navItems.forEach(i=>i.addEventListener('click',()=>{
+  navItems.forEach(x=>x.classList.remove('active'));
+  i.classList.add('active');
+  sections.forEach(s=>s.classList.toggle('hidden',s.id!==i.dataset.target));
+  window.scrollTo({top:0,behavior:'smooth'});
+}));
+
+/* ===== 搜索 ===== */
+document.getElementById('search').addEventListener('input',e=>{
+  const k=e.target.value.toLowerCase();
+  document.querySelectorAll('.card').forEach(c=>c.style.display=c.dataset.keywords.toLowerCase().includes(k)?'flex':'none');
+});
+document.querySelectorAll('.kw').forEach(t=>t.addEventListener('click',()=>{
+  t.classList.toggle('active');
+  document.getElementById('search').value=t.classList.contains('active')?t.dataset.keyword:'';
+  document.getElementById('search').dispatchEvent(new Event('input'));
+}));
+
+/* ===== 汇率 ===== */
+async function convert(){
+  const a=document.getElementById('amount').value;
+  const f=document.getElementById('from').value;
+  const t=document.getElementById('to').value;
+  const d=await(await fetch(`https://api.exchangerate.host/convert?amount=${a}&from=${f}&to=${t}`)).json();
+  document.getElementById('rateResult').innerText=`${a} ${f} = ${d.result.toFixed(2)} ${t}`;
+}
+
+/* ===== JSON ===== */
+function formatJSON(){
+  try{
+    document.getElementById('jsonOutput').innerText=JSON.stringify(JSON.parse(document.getElementById('jsonInput').value),null,2);
+  }catch(e){alert('JSON 格式错误')}
+}
+
+/* ===== 音乐（必须用户手势触发）===== */
+const bgm=document.getElementById('bgMusic');
+const mBtn=document.getElementById('musicBtn');
+let playing=false;
+bgm.volume=.35;
+mBtn.onclick=()=>{
+  if(!playing){
+    bgm.play().then(()=>{
+      mBtn.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 3v18M18 3v18"/></svg>';
+      mBtn.classList.add('music-play');
+      playing=true;
+    }).catch(()=>alert('无法播放音频，请确认 mystery-of-love.mp3 与 index.html 在同一目录'));
+  }else{
+    bgm.pause();
+    mBtn.innerHTML='🎵';
+    mBtn.classList.remove('music-play');
+    playing=false;
+  }
+};
+</script>
+</body>
+</html>
